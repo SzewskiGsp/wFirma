@@ -14,6 +14,7 @@ use Webit\WFirmaSDK\Orders\OrderId;
 use Webit\WFirmaSDK\TranslationLanguages\TranslationLanguageId;
 
 /**
+ * Test comment
  * @JMS\XmlRoot("invoice")
  */
 final class Invoice extends DateAwareEntity
