@@ -14,7 +14,6 @@ use Webit\WFirmaSDK\Orders\OrderId;
 use Webit\WFirmaSDK\TranslationLanguages\TranslationLanguageId;
 
 /**
- * Test comment
  * @JMS\XmlRoot("invoice")
  */
 final class Invoice extends DateAwareEntity
@@ -540,6 +539,30 @@ final class Invoice extends DateAwareEntity
     private $ksefRegistrationDate;
 
     /**
+     * @var int|null
+     * @JMS\Type("integer")
+     * @JMS\SerializedName("receipt_fiscal_printed")
+     * @JMS\Groups({"response"})
+     */
+    private $receiptFiscalPrinted;
+
+    /**
+     * @var int|null
+     * @JMS\Type("integer")
+     * @JMS\SerializedName("receipt_fiscal_fiscalization")
+     * @JMS\Groups({"response"})
+     */
+    private $receiptFiscalFiscalization;
+
+    /**
+     * @var EreceiptIntegrationReceipt|null
+     * @JMS\Type("Webit\WFirmaSDK\Invoices\EreceiptIntegrationReceipt")
+     * @JMS\SerializedName("ereceipt_integration_receipt")
+     * @JMS\Groups({"request"})
+     */
+    private $ereceiptIntegrationReceipt;
+
+    /**
      * @var InvoicesContent[]
      * @JMS\SerializedName("invoicecontents")
      * @JMS\Type("array<Webit\WFirmaSDK\Invoices\InvoicesContent>")
@@ -724,7 +747,7 @@ final class Invoice extends DateAwareEntity
     }
 
     /**
-     * @param ContractorId $contractorId
+     * @param ContractorId|null $contractorId null for a fiscal receipt issued without a contractor
      * @param Payment $payment
      * @param Type|null $type
      * @param SeriesId|null $seriesId
@@ -747,7 +770,7 @@ final class Invoice extends DateAwareEntity
      * @return Invoice
      */
     public static function forContractorOfId(
-        ContractorId $contractorId,
+        ?ContractorId $contractorId,
         Payment $payment,
         Type $type = null,
         SeriesId $seriesId = null,
@@ -1077,6 +1100,46 @@ final class Invoice extends DateAwareEntity
     }
 
     /**
+     * Whether the fiscal receipt has been printed (fiscalised) by the fiscal printer.
+     *
+     * @return bool
+     */
+    public function isReceiptFiscalPrinted(): bool
+    {
+        return (bool)$this->receiptFiscalPrinted;
+    }
+
+    /**
+     * Whether the fiscal receipt has been fiscalised: confirmed by the fiscal printer through eparagony.pl or marked
+     * as fiscalised in wFirma. Not described in the wFirma API documentation.
+     *
+     * @return bool
+     */
+    public function isReceiptFiscalised(): bool
+    {
+        return (bool)$this->receiptFiscalFiscalization;
+    }
+
+    /**
+     * @return EreceiptIntegrationReceipt|null
+     */
+    public function ereceiptIntegrationReceipt(): ?EreceiptIntegrationReceipt
+    {
+        return $this->ereceiptIntegrationReceipt;
+    }
+
+    /**
+     * @param EreceiptIntegrationReceipt|null $ereceiptIntegrationReceipt
+     * @return Invoice
+     */
+    public function changeEreceiptIntegrationReceipt(?EreceiptIntegrationReceipt $ereceiptIntegrationReceipt): Invoice
+    {
+        $this->ereceiptIntegrationReceipt = $ereceiptIntegrationReceipt;
+
+        return $this;
+    }
+
+    /**
      * @return PriceType
      */
     public function priceType(): ?PriceType
@@ -1248,6 +1311,8 @@ final class Invoice extends DateAwareEntity
     private function setContractor($contractor)
     {
         switch (true) {
+            case $contractor === null:
+                return;
             case $contractor instanceof ContractorId:
                 $this->changeContractorWithId($contractor);
                 return;
