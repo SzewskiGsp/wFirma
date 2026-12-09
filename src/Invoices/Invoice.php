@@ -563,6 +563,14 @@ final class Invoice extends DateAwareEntity
     private $ereceiptIntegrationReceipt;
 
     /**
+     * @var InitialPayment|null
+     * @JMS\Type("Webit\WFirmaSDK\Invoices\InitialPayment")
+     * @JMS\SerializedName("payment")
+     * @JMS\Groups({"request"})
+     */
+    private $initialPayment;
+
+    /**
      * @var InvoicesContent[]
      * @JMS\SerializedName("invoicecontents")
      * @JMS\Type("array<Webit\WFirmaSDK\Invoices\InvoicesContent>")
@@ -1135,6 +1143,25 @@ final class Invoice extends DateAwareEntity
     public function changeEreceiptIntegrationReceipt(?EreceiptIntegrationReceipt $ereceiptIntegrationReceipt): Invoice
     {
         $this->ereceiptIntegrationReceipt = $ereceiptIntegrationReceipt;
+
+        return $this;
+    }
+
+    /**
+     * @return InitialPayment|null
+     */
+    public function initialPayment(): ?InitialPayment
+    {
+        return $this->initialPayment;
+    }
+
+    /**
+     * @param InitialPayment|null $initialPayment
+     * @return Invoice
+     */
+    public function changeInitialPayment(?InitialPayment $initialPayment): Invoice
+    {
+        $this->initialPayment = $initialPayment;
 
         return $this;
     }
